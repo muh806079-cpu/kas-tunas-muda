@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UANG KAS TUNAS MUDA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #ea580c;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg-primary); color: var(--text-main); padding: 20px 10px; }
+
+   .container { max-width: 1050px; margin: 0 auto; }
+
+   .header-panel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 0 10px; }
+   .brand-wrapper { display: flex; align-items: center; gap: 14px; }
+   .brand-logo { width: 55px; height: 55px; object-fit: cover; border-radius: 50%; border: 2px solid var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+   .header-panel h1 { font-size: 20px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+   .status-badge { font-size: 11px; background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+
+   .btn-auth { background: #1e293b; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 14px; }
+   .btn-auth:hover { background: #0f172a; }
+   .btn-auth.logout { background: #475569; }
+   .btn-auth.logout:hover { background: #334155; }
+
+   .card { background: var(--card-bg); border: 1px solid var(--border); padding: 24px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+   .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-main); }
+
+   .login-box { max-width: 400px; margin: 60px auto; display: none; animation: fadeIn 0.3s ease; }
+   .login-box h2 { text-align: center; margin-bottom: 20px; font-weight: 700; }
+   .login-logo { display: block; width: 80px; height: 80px; margin: 0 auto 15px auto; border-radius: 50%; }
+
+   .tab-menu { display: flex; gap: 8px; background: #e2e8f0; padding: 4px; border-radius: 8px; margin-bottom: 25px; }
+   .tab-menu button { flex: 1; background: transparent; border: none; color: var(--text-muted); padding: 12px; font-weight: 600; font-size: 14px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+   .tab-menu button.active { background: white; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 25px; }
+   .stat-box { background: var(--card-bg); border: 1px solid var(--border); padding: 20px; border-radius: 12px; text-align: center; }
+   .stat-box p { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; }
+   .stat-box h2 { font-size: 24px; font-weight: 700; }
+   .stat-box.masuk h2 { color: var(--success); }
+   .stat-box.keluar h2 { color: var(--danger); }
+   .stat-box.saldo h2 { color: #0f172a; }
+
+   .flex-container { display: flex; gap: 20px; }
+   .flex-child { flex: 1; min-width: 0; }
+
+    input, select, button.btn-submit { width: 100%; padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; transition: 0.2s; background: #f8fafc; color: var(--text-main); }
+    input:focus, select:focus { border-color: var(--primary); outline: none; background: white; }
+    button.btn-submit { background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; margin-bottom: 0; margin-top: 4px; }
+    button.btn-submit:hover { background: var(--primary-hover); }
+
+   .table-responsive { width: 100%; overflow-x: auto; margin-top: 10px; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th { background: #f8fafc; color: var(--text-muted); font-weight: 600; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--border); color: #334155; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+   .badge-lunas { background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+   .badge-belum { background: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+
+   .actions-gap { display: flex; gap: 6px; }
+   .btn-tbl { padding: 5px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.1s; }
+   .btn-tbl-pay { background: #fee2e2; color: #991b1b; }
+   .btn-tbl-pay:hover { background: #fecaca; }
+   .btn-tbl-edit { background: #fef3c7; color: #b45309; }
+   .btn-tbl-edit:hover { background: #fde68a; }
+   .btn-tbl-del { background: #f1f5f9; color: #475569; }
+   .btn-tbl-del:hover { background: #e2e8f0; }
+
+   .filter-row { display: flex; gap: 10px; margin-bottom: 15px; }
+   .filter-row input { margin-bottom: 0; flex: 2; }
+   .filter-row select { margin-bottom: 0; flex: 1; }
+
+   .admin-only { display: none; }
+   .csv-actions { display: flex; gap: 10px; margin-top: 15px; }
+   .btn-csv { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; background: white; width: auto; }
+   .btn-csv:hover { background: #f1f5f9; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 768px) {
+     .flex-container { flex-direction: column; gap: 0; }
+     .header-panel h1 { font-size: 16px; }
+     .brand-logo { width: 45px; height: 45px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-panel">
+      <div class="brand-wrapper">
+        <img src="logo.jpg" alt="Logo Tunas Muda" class="brand-logo" onerror="this.style.display='none'">
+        <h1>KAS TUNAS MUDA <span id="status-admin" class="status-badge" style="display:none;">Admin</span></h1>
+      </div>
+      <button type="button" id="btnAuthTop" class="btn-auth" onclick="toggleAuthPanel()">Login Admin</button>
+    </div>
+
+    <div id="halaman-login" class="card login-box">
+      <img src="logo.jpg" alt="Logo" class="login-logo" onerror="this.style.display='none'">
+      <h2>Login Bendahara</h2>
+      <form onsubmit="login(event)">
+        <input id="user" placeholder="Username" required>
+        <input type="password" id="pass" placeholder="Password" required>
+        <button type="submit" class="btn-submit">Masuk ke Sistem</button>
+        <button type="button" class="btn-submit" onclick="toggleAuthPanel()" style="background:#64748b; margin-top:6px;">Kembali</button>
+      </form>
+      <p style="color:var(--danger); text-align:center; margin-top:10px; font-size:14px;" id="pesan-error"></p>
+    </div>
+
+    <div id="halaman-kas">
+      <div class="tab-menu">
+        <button type="button" id="btn-tab-kas" class="active" onclick="switchTab('menu-kas')">1. Kas Umum</button>
+        <button type="button" id="btn-tab-iuran" onclick="switchTab('menu-iuran')">2. Kas Agustusan</button>
+      </div>
+
+      <div id="menu-kas">
+        <div class="grid-3">
+          <div class="stat-box masuk"><p>Total Pemasukan</p><h2 id="total_masuk">Rp 0</h2></div>
+          <div class="stat-box keluar"><p>Total Pengeluaran</p><h2 id="total_keluar">Rp 0</h2></div>
+          <div class="stat-box saldo"><p>Saldo Akhir Kas</p><h2 id="saldo">Rp 0</h2></div>
+        </div>
+
+        <div class="flex-container">
+          <div class="card flex-child admin-only" style="flex: 0 0 320px;">
+            <h3 id="judul-form">Tambah Transaksi Kas</h3>
+            <form onsubmit="simpanKas(event)">
+              <input type="hidden" id="editId">
+              <input type="date" id="tanggal" required>
+              <input id="keterangan" placeholder="Keterangan transaksi" required>
+              <select id="jenis">
+                <option value="pemasukan">Pemasukan Kas</option>
+                <option value="pengeluaran">Pengeluaran Kas</option>
+              </select>
+              <input type="number" id="jumlah" placeholder="Jumlah (Rp)" required>
+              <button type="submit" class="btn-submit" id="btn-simpan">Simpan Data</button>
+              <button type="button" class="btn-submit" onclick="batalEdit()" id="btn-batal" style="background:#64748b; display:none; margin-top:6px;">Batal Edit</button>
+            </form>
+          </div>
+
+          <div class="card flex-child">
+            <h3>Riwayat Keluar & Masuk Kas Umum</h3>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th class="admin-only">Aksi</th></tr></thead>
+                <tbody id="listKas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="menu-iuran" style="display:none">
+        <div class="flex-container">
+          <div class="card flex-child">
+            <h3>Data Pendataan Warga (Target Rp 50.000)</h3>
+            <form onsubmit="tambahWarga(event)" class="admin-only">
+              <input id="namaWarga" placeholder="Nama Lengkap Warga" required>
+              <input id="noRumah" placeholder="Nomor / Blok Rumah" required>
+              <button type="submit" class="btn-submit">Tambah Data Warga</button>
+            </form>
+            <p class="warga-view" style="color:var(--text-muted); font-size:13px; font-style:italic;">* Mode informasi transparansi warga aktif.</p>
+            <div class="admin-only csv-actions">
+              <button type="button" class="btn-csv" onclick="exportCSV()">📥 Export CSV</button>
+              <input type="file" id="fileImport" accept=".csv" style="display:none" onchange="importCSV(event)">
+              <button type="button" class="btn-csv" onclick="document.getElementById('fileImport').click()">📤 Import CSV</button>
+            </div>
+          </div>
+
+          <div class="card flex-child admin-only">
+            <h3>Input Pengeluaran Acara / Lomba</h3>
+            <form onsubmit="simpanPengeluaranAgustus(event)">
+              <input type="date" id="tanggalAgustus" required>
+              <input id="ketAgustus" placeholder="Contoh: Beli Kertas Kado Hadiah" required>
+              <input type="number" id="jumlahAgustus" placeholder="Jumlah Pengeluaran (Rp)" required>
+              <button type="submit" class="btn-submit" style="background:var(--warning)">Simpan Pengeluaran</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat-box masuk"><p>Total Iuran Masuk</p><h2 id="agustus_masuk">Rp 0</h2></div>
+          <div class="stat-box keluar"><p>Total Pengeluaran Lomba</p><h2 id="agustus_keluar">Rp 0</h2></div>
+          <div class="stat-box saldo"><p>Saldo Bersih Agustusan</p><h2 id="agustus_saldo">Rp 0</h2></div>
+        </div>
+
+        <div class="card">
+          <h3>Daftar Progress Pembayaran Iuran Warga</h3>
+          <div class="filter-row">
+            <input type="text" id="cariWarga" placeholder="🔍 Cari nama warga atau nomor rumah..." onkeyup="tampilkanWarga()">
+            <select id="urutkanWarga" onchange="tampilkanWarga()">
+              <option value="no_rumah">Urutkan: No Rumah</option>
+              <option value="nama">Urutkan: Nama A-Z</option>
+              <option value="kurang_desc">Urutkan: Kekurangan Terbanyak</option>
+              <option value="status">Urutkan: Belum Lunas</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>No Rumah</th><th>Nama Warga</th><th>Target</th><th>Sudah Bayar</th><th>Kurang</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead>
+              <tbody id="listWarga"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex-container">
+          <div class="card flex-child">
+            <h3>Riwayat Setoran Masuk Harian</h3>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Warga</th><th>Jumlah</th><th class="admin-only">Aksi</th></tr></thead>
+                <tbody id="listMasukAgustus"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card flex-child">
+            <h3>Riwayat Biaya Keluar Acara</h3>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jumlah</th><th class="admin-only">Aksi</th></tr></thead>
+                <tbody id="listKeluarAgustus"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('tanggal').valueAsDate = new Date();
+    document.getElementById('tanggalAgustus').valueAsDate = new Date();
+    let modeEdit = false;
+    let dataWargaGlobal = [];
+    let isAdmin = false;
+
+    window.onload = function() {
+      loadData(); loadWarga(); loadRiwayatAgustus();
+    }
+
+    function toggleAuthPanel(){
+      const panel = document.getElementById('halaman-login');
+      const app = document.getElementById('halaman-kas');
+      if(isAdmin) {
+        logout();
+      } else {
+        if(panel.style.display === 'block') {
+          panel.style.display = 'none';
+          app.style.display = 'block';
+        } else {
+          panel.style.display = 'block';
+          app.style.display = 'none';
+        }
+      }
+    }
+
+    function perbaruiTampilanHakAkses() {
+      const elemenAdmin = document.querySelectorAll('.admin-only');
+      const elemenWargaView = document.querySelectorAll('.warga-view');
+
+      elemenAdmin.forEach(el => el.style.display = isAdmin? 'block' : 'none');
+      document.querySelectorAll('th.admin-only, td.admin-only').forEach(el => el.style.display = isAdmin? 'table-cell' : 'none');
+
+      elemenWargaView.forEach(el => el.style.display = isAdmin? 'none' : 'block');
+      document.getElementById('status-admin').style.display = isAdmin? 'inline' : 'none';
+
+      const btnAuth = document.getElementById('btnAuthTop');
+      btnAuth.innerText = isAdmin? 'Logout Admin' : 'Login Admin';
+      if(isAdmin) { btnAuth.classList.add('logout'); } else { btnAuth.classList.remove('logout'); }
+    }
+
+    function switchTab(id){
+      document.getElementById('menu-kas').style.display = 'none';
+      document.getElementById('menu-iuran').style.display = 'none';
+      document.getElementById('btn-tab-kas').classList.remove('active');
+      document.getElementById('btn-tab-iuran').classList.remove('active');
+
+      document.getElementById(id).style.display = 'block';
+      if(id === 'menu-kas') document.getElementById('btn-tab-kas').classList.add('active');
+      if(id === 'menu-iuran') document.getElementById('btn-tab-iuran').classList.add('active');
+    }
+
+    async function login(e){
+      e.preventDefault();
+      try{
+        const res = await fetch('/login', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({user: document.getElementById('user').value, pass: document.getElementById('pass').value})
+        });
+        const data = await res.json();
+        if(data.sukses){
+          isAdmin = true;
+          document.getElementById('halaman-login').style.display = 'none';
+          document.getElementById('halaman-kas').style.display = 'block';
+          document.getElementById('user').value = ""; document.getElementById('pass').value = "";
+          perbaruiTampilanHakAkses();
+          loadData(); loadWarga(); loadRiwayatAgustus();
+        } else {
+          document.getElementById('pesan-error').innerText = "Username atau Password salah!";
+        }
+      }catch(err){ alert("Server belum jalan!") }
+    }
+
+    function logout(){
+      isAdmin = false;
+      perbaruiTampilanHakAkses();
+      loadData(); loadWarga(); loadRiwayatAgustus();
+    }
+
+    // --- KAS UMUM ---
+    async function simpanKas(e){
+      e.preventDefault();
+      const data = {tanggal: document.getElementById('tanggal').value, keterangan: document.getElementById('keterangan').value, jenis: document.getElementById('jenis').value, jumlah: parseInt(document.getElementById('jumlah').value)};
+      try{
+        if(modeEdit){
+          await fetch(`/kas/${document.getElementById('editId').value}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+          modeEdit = false; document.getElementById('judul-form').innerText = "Tambah Transaksi Kas"; document.getElementById('btn-simpan').innerText = "Simpan Data"; document.getElementById('btn-batal').style.display = 'none';
+        } else {
+          await fetch('/kas', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+        }
+        document.getElementById('keterangan').value = ""; document.getElementById('jumlah').value = ""; document.getElementById('jenis').value = "pemasukan"; document.getElementById('tanggal').valueAsDate = new Date(); document.getElementById('editId').value = "";
+        loadData();
+      }catch(err){}
+    }
+
+    function editData(id, tgl, ket, jns, jml){
+      modeEdit = true; document.getElementById('editId').value = id; document.getElementById('tanggal').value = tgl; document.getElementById('keterangan').value = ket; document.getElementById('jenis').value = jns; document.getElementById('jumlah').value = jml;
+      document.getElementById('judul-form').innerText = "Edit Transaksi Kas"; document.getElementById('btn-simpan').innerText = "Update Data"; document.getElementById('btn-batal').style.display = 'block'; window.scrollTo(0,0);
+    }
+    function batalEdit(){
+      modeEdit = false; document.getElementById('keterangan').value = ""; document.getElementById('jumlah').value = ""; document.getElementById('jenis').value = "pemasukan"; document.getElementById('tanggal').valueAsDate = new Date(); document.getElementById('editId').value = "";
+      document.getElementById('judul-form').innerText = "Tambah Transaksi Kas"; document.getElementById('btn-simpan').innerText = "Simpan Data"; document.getElementById('btn-batal').style.display = 'none';
+    }
+    async function hapusKas(id){ if(confirm("Yakin hapus transaksi kas umum?")){ await fetch(`/kas/${id}`, {method:'DELETE'}); loadData(); } }
+
+    async function loadData(){
+      try{
+        const resKas = await fetch('/kas'); const data = await resKas.json();
+        document.getElementById('listKas').innerHTML = data.map(d => `<tr><td>${d.tanggal}</td><td>${d.keterangan}</td><td style="font-weight:600; color:${d.jenis==='pemasukan'?'var(--success)':'var(--danger)'}">${d.jenis.toUpperCase()}</td><td>Rp ${d.jumlah.toLocaleString('id-ID')}</td><td class="admin-only" style="display:${isAdmin?'table-cell':'none'}"><div class="actions-gap"><button type="button" class="btn-tbl btn-tbl-edit" onclick="editData(${d.id}, '${d.tanggal}', '${d.keterangan}', '${d.jenis}', ${d.jumlah})">Edit</button> <button type="button" class="btn-tbl btn-tbl-del" onclick="hapusKas(${d.id})">Hapus</button></div></td></tr>`).join('');
+        const resTotal = await fetch('/total'); const total = await resTotal.json();
+        document.getElementById('total_masuk').innerText = 'Rp ' + (total.total_masuk || 0).toLocaleString('id-ID');
+        document.getElementById('total_keluar').innerText = 'Rp ' + (total.total_keluar || 0).toLocaleString('id-ID');
+        document.getElementById('saldo').innerText = 'Rp ' + (total.saldo || 0).toLocaleString('id-ID');
+      }catch(err){}
+    }
+
+    // --- KAS AGUSTUSAN ---
+    async function loadRiwayatMasukAgustus(){
+      try {
+        const res = await fetch('/riwayat-pembayaran');
+        const data = await res.json();
+        document.getElementById('listMasukAgustus').innerHTML = data.map(d => `
+          <tr>
+            <td>${d.tanggal}</td>
+            <td>${d.nama} (Blok ${d.no_rumah})</td>
+            <td style="color:var(--success); font-weight:600;">Rp ${d.jumlah.toLocaleString('id-ID')}</td>
+            <td class="admin-only" style="display:${isAdmin?'table-cell':'none'}"><button type="button" class="btn-tbl btn-tbl-del" style="padding:2px 8px" onclick="hapusPembayaranIuran(${d.id})">Batal</button></td>
+          </tr>`).join('');
+      } catch(err){}
+    }
+
+    async function hapusPembayaranIuran(id){
+      if(confirm("Batalkan riwayat setoran iuran ini?")){
+        await fetch(`/pembayaran/${id}`, {method:'DELETE'});
+        loadWarga();
+      }
+    }
+
+    async function simpanPengeluaranAgustus(e){
+      e.preventDefault();
+      const data = {
+        tanggal: document.getElementById('tanggalAgustus').value,
+        keterangan: document.getElementById('ketAgustus').value,
+        jumlah: parseInt(document.getElementById('jumlahAgustus').value)
+      };
+      try {
+        await fetch('/kas-agustus', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+        document.getElementById('ketAgustus').value = ""; document.getElementById('jumlahAgustus').value = "";
+        document.getElementById('tanggalAgustus').valueAsDate = new Date();
+        loadRiwayatAgustus();
+      } catch(err) { alert("Gagal simpan pengeluaran") }
+    }
+
+    async function loadRiwayatAgustus(){
+      try {
+        const res = await fetch('/kas-agustus');
+        const data = await res.json();
+        document.getElementById('listKeluarAgustus').innerHTML = data.map(d => `
+          <tr>
+            <td>${d.tanggal}</td>
+            <td>${d.keterangan}</td>
+            <td style="color:var(--danger); font-weight:600;">Rp ${d.jumlah.toLocaleString('id-ID')}</td>
+            <td class="admin-only" style="display:${isAdmin?'table-cell':'none'}"><button type="button" class="btn-tbl btn-tbl-del" onclick="hapusKeluarAgustus(${d.id})">Hapus</button></td>
+          </tr>`).join('');
+        loadWarga();
+      } catch(err){}
+    }
+
+    async function hapusKeluarAgustus(id){
+      if(confirm("Hapus biaya pengeluaran ini?")){
+        await fetch(`/kas-agustus/${id}`, {method:'DELETE'});
+        loadRiwayatAgustus();
+      }
+    }
+
+    async function tambahWarga(e){
+      e.preventDefault();
+      try{
+        await fetch('/warga', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nama: document.getElementById('namaWarga').value, no_rumah: document.getElementById('noRumah').value})});
+        document.getElementById('namaWarga').value=""; document.getElementById('noRumah').value=""; loadWarga();
+      }catch(err){}
+    }
+
+    async function bayarIuran(idWarga){
+      let jumlah = prompt("Masukkan jumlah setoran pembayaran:");
+      if(jumlah){
+        let hariIni = new Date().toISOString().split('T')[0];
+        try{
+          await fetch('/bayar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id_warga: idWarga, tanggal: hariIni, jumlah: parseInt(jumlah)})});
+          loadWarga();
+        }catch(err){}
+      }
+    }
+
+    async function hapusWarga(id){
+      if(confirm("Yakin hapus total data warga beserta riwayat bayarnya?")){
+        try{ await fetch(`/warga/${id}`, {method:'DELETE'}); loadWarga(); }catch(err){}
+      }
+    }
+
+    async function loadWarga(){
+      try{
+        const res = await fetch('/warga');
+        dataWargaGlobal = await res.json();
+        tampilkanWarga();
+        loadRiwayatMasukAgustus();
+      }catch(err){}
+    }
+
+    async function tampilkanWarga(){
+      let data = [...dataWargaGlobal];
+      const keyword = document.getElementById('cariWarga').value.toLowerCase();
+      const urutan = document.getElementById('urutkanWarga').value;
+
+      data = data.filter(w => w.nama.toLowerCase().includes(keyword) || w.no_rumah.toLowerCase().includes(keyword));
+      if(urutan === 'nama') data.sort((a,b) => a.nama.localeCompare(b.nama));
+      if(urutan === 'no_rumah') data.sort((a,b) => a.no_rumah.localeCompare(b.no_rumah));
+      if(urutan === 'kurang_desc') data.sort((a,b) => b.kurang - a.kurang);
+      if(urutan === 'status') data.sort((a,b) => a.kurang - b.kurang);
+
+      document.getElementById('listWarga').innerHTML = data.map(w => `
+        <tr>
+          <td>${w.no_rumah}</td>
+          <td style="font-weight:500;">${w.nama}</td>
+          <td>Rp ${w.target.toLocaleString('id-ID')}</td>
+          <td>Rp ${(w.sudah_bayar || 0).toLocaleString('id-ID')}</td>
+          <td style="color:${w.kurang>0?'var(--danger)':'var(--success)'}; font-weight:500;">Rp ${(w.kurang).toLocaleString('id-ID')}</td>
+          <td><span class="${w.kurang <= 0? 'badge-lunas' : 'badge-belum'}">${w.kurang <= 0? 'LUNAS' : 'BELUM'}</span></td>
+          <td class="admin-only" style="display:${isAdmin?'table-cell':'none'}"><div class="actions-gap"><button type="button" class="btn-tbl btn-tbl-pay" onclick="bayarIuran(${w.id})">+ Bayar</button> <button type="button" class="btn-tbl btn-tbl-del" onclick="hapusWarga(${w.id})">Hapus</button></div></td>
+        </tr>`).join('');
+
+      const resT = await fetch('/total-agustus');
+      const dataT = await resT.json();
+
+      let totalMasukAgustus = dataWargaGlobal.reduce((acc, curr) => acc + (curr.sudah_bayar || 0), 0);
+      let totalKeluarAgustus = dataT.total_keluar;
+      let saldoAgustus = totalMasukAgustus - totalKeluarAgustus;
+
+      document.getElementById('agustus_masuk').innerText = 'Rp ' + totalMasukAgustus.toLocaleString('id-ID');
+      document.getElementById('agustus_keluar').innerText = 'Rp ' + totalKeluarAgustus.toLocaleString('id-ID');
+      document.getElementById('agustus_saldo').innerText = 'Rp ' + saldoAgustus.toLocaleString('id-ID');
+    }
+
+    function exportCSV(){
+      let csv = 'Nama,No Rumah,Target,Sudah Bayar,Kekurangan,Status\n';
+      dataWargaGlobal.forEach(w => {
+        csv += `"${w.nama}","${w.no_rumah}",${w.target},${w.sudah_bayar || 0},${w.kurang},"${w.kurang <= 0? 'LUNAS' : 'BELUM'}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Data_Iuran_Agustusan.csv';
+      link.click();
+    }
+
+    function importCSV(event){
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.onload = async function(e){
+        const lines = e.target.result.split('\n');
+        const data = [];
+        for(let i=1; i<lines.length; i++){
+          const cols = lines[i].split(',');
+          if(cols.length >= 2 && cols[0].trim()){
+            data.push({nama: cols[0].replace(/"/g,''), no_rumah: cols[1].replace(/"/g,'')});
+          }
+        }
+        if(data.length > 0){
+          await fetch('/import-warga', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({data})});
+          alert(data.length + " data warga berhasil diimport");
+          loadWarga();
+        }
+      }
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
